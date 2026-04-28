@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>SportyStyle</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <h1>SportyStyle</h1>
+
+  <button onclick="login()">Iniciar sesión</button>
+  <button onclick="logout()">Cerrar sesión</button>
+  <p id="usuario"></p>
+
+  <h2>Productos</h2>
+  <div id="productos"></div>
+
+  <h2>Carrito</h2>
+  <div id="carrito"></div>
+
+  <h2>Formulario de compra</h2>
+  <form onsubmit="finalizarCompra(event)">
+    <input type="text" id="nombre" placeholder="Nombre" required>
+    <input type="text" id="direccion" placeholder="Dirección" required>
+    <input type="email" id="email" placeholder="Correo" required>
+    <input type="text" id="telefono" placeholder="Teléfono" required>
+    <button type="submit">Comprar</button>
+  </form>
+
+  <script>
+    const productos = [
+      { id: 1, nombre: "Camiseta deportiva", precio: 10000 },
+      { id: 2, nombre: "Pantalón deportivo", precio: 15000 },
+      { id: 3, nombre: "Accesorio", precio: 5000 }
+    ];
+
+    function cargarProductos() {
+      const contenedor = document.getElementById("productos");
+      productos.forEach(p => {
+        contenedor.innerHTML += `
+          <div>
+            <h3>${p.nombre}</h3>
+            <p>$${p.precio}</p>
+            <button onclick='agregar(${JSON.stringify(p)})'>Agregar</button>
+          </div>
+        `;
+      });
+    }
+
+    function agregar(producto) {
+      let carrito = JSON.parse(sessionStorage.getItem("carrito")) || [];
+      carrito.push(producto);
+      sessionStorage.setItem("carrito", JSON.stringify(carrito));
+      mostrarCarrito();
+    }
+
+    function mostrarCarrito() {
+      const contenedor = document.getElementById("carrito");
+      let carrito = JSON.parse(sessionStorage.getItem("carrito")) || [];
+      contenedor.innerHTML = "";
+      let total = 0;
+
+      carrito.forEach(p => {
+        total += p.precio;
+        contenedor.innerHTML += `<p>${p.nombre} - $${p.precio}</p>`;
+      });
+
+      contenedor.innerHTML += `<h3>Total: $${total}</h3>`;
+    }
+
+    function finalizarCompra(e) {
+      e.preventDefault();
+
+      const email = document.getElementById("email").value;
+      const telefono = document.getElementById("telefono").value;
+
+      if (!email.includes("@")) {
+        alert("Correo inválido");
+        return;
+      }
+
+      if (isNaN(telefono)) {
+        alert("Teléfono inválido");
+        return;
+      }
+
+      alert("Gracias por tu compra");
+      sessionStorage.clear();
+      mostrarCarrito();
+    }
+
+    async function login() {
+      document.getElementById("usuario").innerText = "Bienvenido usuario";
+    }
+
+    function logout() {
+      sessionStorage.clear();
+      document.getElementById("usuario").innerText = "";
+      mostrarCarrito();
+    }
+
+    cargarProductos();
+    mostrarCarrito();
+  </script>
+</body>
+</html>
